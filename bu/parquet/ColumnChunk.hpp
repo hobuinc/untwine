@@ -1,7 +1,5 @@
 #pragma once
 
-//ABELL
-#include <iostream>
 #include <fstream>
 
 #include "Buffer.hpp"
@@ -50,7 +48,8 @@ private:
     Buffer m_buffer;
     Buffer m_compressionBuffer;
     BackedOutput m_pageData;  // Page header data.
-    CompressionCodec m_compression = CompressionCodec::UNCOMPRESSED;
+//    CompressionCodec m_compression = CompressionCodec::UNCOMPRESSED;
+    CompressionCodec m_compression = CompressionCodec::ZSTD;
     int64_t m_numValues = 0;
     int64_t m_uncompressedSize = 0;
     int64_t m_uncompressedTotalSize = 0;

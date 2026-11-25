@@ -37,8 +37,6 @@ void RowGroup::done()
 {
     // This doesn't appear to include the page headers, but check this.
     m_totalByteSize = m_numRows * m_file.schema().rowLength();
-std::cerr << "Total byte size (num rows * rowLength) = " << m_totalByteSize << "(" <<
-    m_numRows << " * " << m_file.schema().rowLength() << ")!\n";
 
     for (ColumnChunk& col : m_columnChunks)
     {

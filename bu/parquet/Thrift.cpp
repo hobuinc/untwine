@@ -244,8 +244,6 @@ void writeColumnMetadata(const ColumnChunk& col, const Container& parent)
     // 8 is key/value metadata
 
     // Data page offset
-std::cerr << "Write column byte size = " << col.compressedTotalSize() << "!\n";
-std::cerr << "Write data page offset = " << col.offset() << "!\n";
     s.writeHeader(9, ThriftType::I64);
     s.write(col.offset());
 
@@ -334,7 +332,7 @@ void writeDataPageHeader(Page page, Output& parent)
         dp.write(0);
 
         // Compression yes/no.
-        dp.writeHeader(7, ThriftType::BOOLEAN_FALSE);
+        dp.writeHeader(7, page.compressed ? ThriftType::BOOLEAN_TRUE : ThriftType::BOOLEAN_FALSE);
 
         dp.done();
 
@@ -361,7 +359,6 @@ void writeFooter(const Schema& schema, const RowGroups& rowGroups, int64_t numRo
             writeSchemaElt(col, l);
     }
 
-    std::cerr << "Num rows = " << numRows << "!\n";
     s.writeHeader(3, ThriftType::I64);
     s.write(numRows);
 

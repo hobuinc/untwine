@@ -25,7 +25,6 @@ Schema& Parquet::schema()
 
 void Parquet::addRowGroup(RowGroup&& rg)
 {
-    std::cerr << "Add row group!\n";
     // Save row group information to be written as footer.
     m_numRows += rg.numRows();
     m_rowGroups.push_back(std::move(rg));
@@ -42,7 +41,6 @@ void Parquet::done(int64_t copcHierOffset, int64_t copcHierSize)
     std::ofstream out(m_filename, std::ios::in | std::ios::out | std::ios::binary);
     out.seekp(0, std::ios_base::end);
     out.write(footer.data(), footer.size());
-    std::cerr << "Footer size = " << footer.size() << "!\n";
     uint32_t footerSize = tole((uint32_t)footer.size());
     out.write((char *)&footerSize, 4);
     out.write("PAR1", 4);

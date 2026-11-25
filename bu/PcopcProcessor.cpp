@@ -29,7 +29,6 @@ PcopcProcessor::writeOctantCompressed(const OctantInfo& o, Index& index, IndexIt
 {
     RowGroup rowGroup(m_file);
 
-    std::cerr << "Write octant compressed for " << o.key() << " with index size = " << index.size() << "!\n";
     auto fii = o.fileInfos().begin();
     auto fiiEnd = o.fileInfos().end();
     size_t count = 0;
@@ -45,7 +44,6 @@ PcopcProcessor::writeOctantCompressed(const OctantInfo& o, Index& index, IndexIt
             if (pos == index.end() || *pos >= fii->start() + fii->numPoints())
             {
                 count += std::distance(begin, pos);
-                std::cerr << "Append compressed for " << (std::distance(begin, pos)) << "!\n";
                 appendCompressed(rowGroup, *fii, begin, pos);
                 if (pos == index.end())
                     break;

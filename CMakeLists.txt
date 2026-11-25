@@ -13,6 +13,7 @@ if(DEFINED WITH_TESTS)
 endif()
 
 find_package(PDAL REQUIRED CONFIG 2.6)
+find_package(ZSTD REQUIRED CONFIG 1.4)
 
 find_package(Threads)
 set_package_properties(Threads PROPERTIES DESCRIPTION
@@ -65,6 +66,7 @@ target_link_libraries(untwine
     PRIVATE
         ${CMAKE_THREAD_LIBS_INIT}
         ${PDAL_LIBRARIES}
+        zstd::libzstd
 )
 
 if (MSVC)

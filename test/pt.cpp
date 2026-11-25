@@ -27,7 +27,7 @@ void readData(ColumnReaderPtr baseReader, int64_t numRows, double& total)
     ReaderTypePtr columnReader = static_pointer_cast<ReaderType>(baseReader);
 
     int64_t cnt;
-    const size_t batchSize = 100;
+    const size_t batchSize = 2000;
     std::vector<DataType> values(batchSize);
     int outcnt = 0;
     while (numRows > 0)
@@ -93,6 +93,7 @@ std::cerr << "Num row groups = " << numRowGroups << "!\n";
             {
                 ColumnReaderPtr columnReader = rgReader->Column(c);
                 const ColumnDescriptor *col = s->Column(c);
+                std::cerr << "Reading " << col->name() << "!\n";
                 switch (col->physical_type())
                 {
                     case Type::INT32:

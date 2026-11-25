@@ -3,9 +3,10 @@
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
+#include <zstd.h>
 
-//ABELL
-#include <iostream>
+#include "Definitions.hpp"
+#include "../../untwine/FatalError.hpp"
 
 class Buffer
 {
@@ -69,11 +70,27 @@ public:
     }
 
     // Right now we just copy the data to the destination buffer.
-    void compress(Buffer& dst)
+    void compress(Buffer& dst, CompressionCodec codec)
     {
-        dst.expand(size());
-        std::memcpy(dst.m_start, m_start, size());
-        dst.m_end = dst.m_pos = dst.m_start + size();
+        // No compression
+        if (codec == CompressionCodec::UNCOMPRESSED)
+        {
+            dst.expand(size());
+            std::memcpy(dst.m_start, m_start, size());
+            dst.m_end = dst.m_pos = dst.m_start + size();
+        }
+        else if (codec == CompressionCodec::ZSTD)
+        {
+            dst.expand(ZSTD_compressBound(size()));
+            size_t compressedSize = ZSTD_compress(dst.m_pos, dst.capacity(), m_start, size(), 5);
+            if (ZSTD_isError(compressedSize))
+                throw untwine::FatalError(std::string("Error during compression: ") +
+                        ZSTD_getErrorName(compressedSize) + ".");
+            dst.m_pos += compressedSize;
+        }
+        else
+            throw untwine::FatalError("Unsupported compression codec (" +
+                std::to_string((int)codec) + ").");
     }
 
     void release()

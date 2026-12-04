@@ -13,6 +13,7 @@
 #include <pdal/pdal_types.hpp>
 #include <pdal/util/FileUtils.hpp>
 #include <pdal/util/ProgramArgs.hpp>
+#include <pdal/util/Utils.hpp>
 
 #include <regex>
 #include <limits>
@@ -34,12 +35,34 @@
 namespace untwine
 {
 
+namespace
+{
+
+// PDAL splits a vector of strings on commas. Keep each input argument intact
+// until we can distinguish a literal path from a comma-separated list.
+struct InputArg
+{
+    std::string value;
+
+    friend std::istream& operator>>(std::istream& in, InputArg& arg)
+    {
+        return std::getline(in, arg.value, '\0');
+    }
+
+    friend std::ostream& operator<<(std::ostream& out, const InputArg& arg)
+    {
+        return out << arg.value;
+    }
+};
+
+} // unnamed namespace
+
 void addArgs(pdal::ProgramArgs& programArgs, Options& options, pdal::Arg * &tempArg,
-    std::string& bufferSize, std::string& bufferCount)
+    std::string& bufferSize, std::string& bufferCount, std::vector<InputArg>& inputs)
 {
     programArgs.add("output_dir,o", "Output filename", options.outputName).setPositional();
     programArgs.addSynonym("output_dir", "output_file");
-    programArgs.add("files,i", "Input files/directory", options.inputFiles).setPositional();
+    programArgs.add("files,i", "Input files/directory", inputs).setPositional();
     programArgs.add("single_file,s", "Deprecated and ingored.", options.dummy);
     tempArg = &(programArgs.add("temp_dir", "Temp directory", options.tempDir));
     programArgs.add("cube", "Make a cube, rather than a rectangular solid", options.doCube, true);
@@ -71,7 +94,8 @@ bool handleOptions(pdal::StringList& arglist, Options& options)
     pdal::Arg *tempArg;
 
     std::string bufferSize, bufferCount;
-    addArgs(programArgs, options, tempArg, bufferSize, bufferCount);
+    std::vector<InputArg> inputs;
+    addArgs(programArgs, options, tempArg, bufferSize, bufferCount, inputs);
     try
     {
         bool version;
@@ -92,6 +116,24 @@ bool handleOptions(pdal::StringList& arglist, Options& options)
             return false;
 
         programArgs.parse(arglist);
+
+        for (const InputArg& input : inputs)
+        {
+            if (input.value.find(',') != std::string::npos &&
+                pdal::FileUtils::fileExists(input.value))
+            {
+                options.inputFiles.push_back(input.value);
+                continue;
+            }
+            auto paths = pdal::Utils::split2(input.value, ',');
+            if (paths.empty())
+                throw FatalError("Missing value for argument 'files'.");
+            for (std::string& path : paths)
+            {
+                pdal::Utils::trim(path);
+                options.inputFiles.push_back(std::move(path));
+            }
+        }
 
         if (options.numThreads == 0) // Use hardware concurrency if available.
         {

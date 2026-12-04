@@ -56,7 +56,9 @@ Options
 
 - `-i` or `--files`
 
-  Input files or directories containing input files. [Required]
+  Input files or directories containing input files. Repeat this option to supply
+  multiple paths. An existing path containing a comma is taken as a single input.
+  Otherwise, commas separate paths in the same argument. [Required]
 
 - `-o` or `--output_dir`
 

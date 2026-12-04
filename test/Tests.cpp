@@ -386,5 +386,38 @@ TEST(Untwine, large_buffer_size)
     std::filesystem::remove(outfile());
 }
 
+TEST(Untwine, comma_in_input_path)
+{
+    auto input = datapath("eb.laz");
+    auto filename = temppath("survey,west.laz");
+    auto directory = temppath("survey,east");
+    auto output = outfile("comma_inputs.copc.laz");
+    std::filesystem::copy_file(input, filename, std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::create_directory(directory);
+    std::filesystem::copy_file(input, directory / "eb.laz",
+        std::filesystem::copy_options::overwrite_existing);
+
+    for (const auto& path : { filename, directory })
+    {
+        std::filesystem::remove(output);
+        ASSERT_EQ(runUntwine(path, output, "--threads=2"), 0);
+        verifyStats(input, output);
+    }
+
+    auto list = input.generic_string() + "," + input.generic_string();
+    std::filesystem::remove(output);
+    ASSERT_EQ(runUntwine(list, output, "--threads=2"), 0);
+    {
+        lazperf::reader::named_file source(input.generic_string());
+        lazperf::reader::named_file combined(output.generic_string());
+        EXPECT_EQ(combined.pointCount(), 2 * source.pointCount());
+    }
+
+    std::filesystem::remove(output);
+    std::filesystem::remove(directory / "eb.laz");
+    std::filesystem::remove(directory);
+    std::filesystem::remove(filename);
+}
+
 } // namespace test
 } // namespace untwine

@@ -1,4 +1,6 @@
 #include <TestConfig.hpp>
+#include <pdal/io/LasHeader.hpp>
+#include <pdal/io/LasReader.hpp>
 #include <pdal/util/Utils.hpp>
 #include <gtest/gtest.h>
 #include <filesystem>
@@ -346,6 +348,34 @@ TEST(Untwine, t1)
     verifyStats(filename, outfile());
 
     std::filesystem::remove(outfile());
+}
+
+TEST(Untwine, spatial_reference)
+{
+    auto readSrs = [](const std::filesystem::path& path)
+    {
+        pdal::Options options;
+        options.add("filename", path.generic_string());
+        pdal::LasReader reader;
+        reader.setOptions(options);
+        pdal::PointTable table;
+        reader.prepare(table);
+        return reader.header().srs();
+    };
+
+    const auto input = datapath("autzen_trim.laz");
+    const auto output = outfile("srs.copc.laz");
+    const auto inputSrs = readSrs(input);
+    const pdal::SpatialReference assignedSrs("EPSG:26910");
+    ASSERT_TRUE(inputSrs.valid());
+    ASSERT_FALSE(inputSrs == assignedSrs);
+
+    ASSERT_EQ(runUntwine(input, output), 0);
+    EXPECT_TRUE(readSrs(output) == inputSrs);
+
+    ASSERT_EQ(runUntwine(input, output, "--a_srs=EPSG:26910"), 0);
+    EXPECT_TRUE(readSrs(output) == assignedSrs);
+    std::filesystem::remove(output);
 }
 
 // Verfiy extra bytes fields are written correctly and the types match the input.

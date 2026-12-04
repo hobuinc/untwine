@@ -11,7 +11,6 @@
  ****************************************************************************/
 
 #include <iostream>
-#include <limits>
 
 #include "CopcSupport.hpp"
 
@@ -154,7 +153,7 @@ uint64_t CopcSupport::newChunk(const VoxelKey& key, int32_t size, int32_t count)
     m_pointPos += size;
     assert(count >= 0);
     m_chunkTable.push_back({(uint64_t)count, (uint64_t)size});
-    m_header.point_count += count;
+    // COPC uses LAS 1.4 point formats 6-8, which reserve the legacy counts as zero.
     m_header.point_count_14 += count;
     m_hierarchy[key] = { chunkStart, size, count };
     return chunkStart;
@@ -190,17 +189,7 @@ void CopcSupport::updateHeader(const StatsMap& stats)
         {}
 
         m_header.points_by_return_14[i - 1] = count;
-        if (i <= 5)
-        {
-            if (m_header.points_by_return_14[i] <= (std::numeric_limits<uint32_t>::max)())
-                m_header.points_by_return[i - 1] = (uint32_t)m_header.points_by_return_14[i - 1];
-            else
-                m_header.points_by_return[i - 1] = 0;
-        }
     }
-
-    if (m_header.point_count_14 > (std::numeric_limits<uint32_t>::max)())
-        m_header.point_count = 0;
 }
 
 

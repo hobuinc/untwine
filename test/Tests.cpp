@@ -296,9 +296,12 @@ void verifyStats(const std::filesystem::path& file1, const std::filesystem::path
     lazperf::reader::named_file f1(file1.generic_string());
     lazperf::reader::named_file f2(file2.generic_string());
 
-    size_t pc1 = f1.header().point_count;
-    size_t pc2 = f2.header().point_count;
+    uint64_t pc1 = f1.pointCount();
+    uint64_t pc2 = f2.pointCount();
     ASSERT_EQ(pc1, pc2);
+    EXPECT_EQ(f2.header().point_count, 0u);
+    for (uint32_t count : f2.header().points_by_return)
+        EXPECT_EQ(count, 0u);
 
     auto ebType = [](const lazperf::eb_vlr& vlr, size_t pos) -> pdal::Dimension::Type
     {
@@ -325,7 +328,7 @@ void verifyStats(const std::filesystem::path& file1, const std::filesystem::path
     Stats s2(f2.header().point_format_id, ebType(vlr, 0), ebType(vlr, 1), ebType(vlr, 2));
 
     char buf[1000];
-    for (size_t i = 0; i < pc1; ++i)
+    for (uint64_t i = 0; i < pc1; ++i)
     {
         f1.readPoint(buf);
         s1.accumulate(buf);

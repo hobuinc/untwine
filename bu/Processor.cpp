@@ -336,12 +336,12 @@ Processor::writeOctantCompressed(const OctantInfo& o, Index& index, IndexIter po
         fdi.dim = table.layout()->registerOrAssignDim(fdi.name, fdi.type);
         if (m_b.opts.stats)
         {
-            // For single file output we need the counts by return number.
-            if (fdi.dim == pdal::Dimension::Id::Classification)
+            // Only these dimensions contribute to the LAS header and COPC info VLR.
+            using pdal::Dimension::Id;
+            if (fdi.dim == Id::ReturnNumber)
                 stats.push_back({fdi.dim, Stats(fdi.name, Stats::EnumType::Enumerate, false)});
-            else if (fdi.dim == pdal::Dimension::Id::ReturnNumber)
-                stats.push_back({fdi.dim, Stats(fdi.name, Stats::EnumType::Enumerate, false)});
-            else
+            else if (fdi.dim == Id::X || fdi.dim == Id::Y || fdi.dim == Id::Z ||
+                     fdi.dim == Id::GpsTime)
                 stats.push_back({fdi.dim, Stats(fdi.name, Stats::EnumType::NoEnum, false)});
         }
         if (fdi.extraDim)
